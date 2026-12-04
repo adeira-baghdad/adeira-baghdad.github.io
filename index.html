@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#F4ECDD">
+<title>ADEIRA — شنو مسارك اليوم؟</title>
+<meta name="description" content="جاوب على سؤال واحد، وخذ هديتك من أديرا.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  :root{
+    --navy:#1F3A68; --navy2:#2E4F86; --gold:#C9A14A; --cream:#F4ECDD;
+    --paper:#FBF7EF; --red:#B3261E; --wood:#8A5A35; --ink:#1B2433;
+    --muted:rgba(27,36,51,.58); --line:rgba(31,58,104,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Readex Pro",system-ui,sans-serif;background:var(--cream);color:var(--ink);
+       -webkit-font-smoothing:antialiased}
+  .frame{min-height:100dvh;max-width:440px;margin:0 auto;display:flex;flex-direction:column;
+         padding:max(20px,env(safe-area-inset-top)) 24px 28px;position:relative}
+  /* خط المسار المتقطّع في الخلفية */
+  .frame::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='900'%3E%3Cpath d='M380 -10 C 300 160, 420 260, 300 400 S 120 560, 220 720 S 120 860, 60 920' fill='none' stroke='%23C9A14A' stroke-width='2' stroke-dasharray='2 10' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center top/100% auto}
+  header{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+  .mark{font-family:"Special Elite",monospace;font-size:22px;letter-spacing:.18em;color:var(--navy);direction:ltr}
+  .mark b{color:var(--gold);font-weight:400}
+  .step{font-size:12px;color:var(--muted);letter-spacing:.04em}
+  main{flex:1;display:flex;flex-direction:column;position:relative;z-index:1;animation:up .45s ease both}
+  @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  h1{font-size:40px;line-height:1.15;font-weight:700;color:var(--navy);margin-top:44px;white-space:pre-line}
+  h2{font-size:32px;line-height:1.2;font-weight:700;color:var(--navy);margin-top:36px;white-space:pre-line}
+  .sub{font-size:15px;color:var(--muted);margin-top:12px;line-height:1.7;white-space:pre-line}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+  .chip{border:0;font:inherit;font-size:15px;font-weight:600;padding:12px 16px;border-radius:999px;
+        cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:transform .12s;
+        box-shadow:0 1px 0 rgba(0,0,0,.06)}
+  .chip:active{transform:scale(.96)}
+  .c0{background:var(--navy);color:#fff}.c1{background:var(--paper);color:var(--navy);box-shadow:inset 0 0 0 1px var(--line)}
+  .c2{background:var(--wood);color:#fff}.c3{background:var(--gold);color:var(--ink)}
+  .foot{margin-top:auto;padding-top:28px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .bars{margin-top:28px;display:flex;flex-direction:column;gap:18px}
+  .bar-top{display:flex;justify-content:space-between;align-items:baseline}
+  .pct{font-size:26px;font-weight:700;direction:ltr}
+  .lbl{font-size:14px;color:rgba(27,36,51,.75);font-weight:500}
+  .track{height:10px;border-radius:999px;background:rgba(31,58,104,.1);overflow:hidden;margin-top:6px}
+  .fill{height:100%;border-radius:999px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .first{margin-top:28px;background:var(--paper);border-radius:22px;padding:22px;line-height:1.8;
+         box-shadow:inset 0 0 0 1px var(--line);font-size:15px}
+  .left{margin-top:22px;display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font-size:14px;font-weight:600;
+        background:var(--red);color:#fff;padding:8px 14px;border-radius:999px}
+  .btn{margin-top:26px;width:100%;border:0;font:inherit;font-size:17px;font-weight:600;padding:16px;border-radius:999px;
+       background:var(--navy);color:#fff;cursor:pointer;display:flex;gap:8px;justify-content:center;align-items:center}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.ghost{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy);margin-top:12px}
+  .phone{display:flex;gap:8px;margin-top:30px;direction:ltr}
+  .cc{display:flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--paper);
+      box-shadow:inset 0 0 0 1px var(--line);font-weight:600;color:var(--navy)}
+  .phone input{flex:1;min-width:0;font:inherit;font-size:18px;padding:15px 18px;border-radius:999px;border:0;
+      background:#fff;box-shadow:inset 0 0 0 1px var(--line);outline:none;color:var(--ink);letter-spacing:.04em}
+  .phone input:focus{box-shadow:inset 0 0 0 2px var(--navy2)}
+  .err{color:var(--red);font-size:13px;margin-top:12px;font-weight:500;min-height:18px}
+  .center{text-align:center;align-items:center}
+  .ticket{margin:28px auto 0;background:var(--navy);border-radius:26px;padding:20px;position:relative;width:250px}
+  .ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:24px;height:24px;border-radius:50%;
+      background:var(--cream);transform:translateY(-50%)}
+  .ticket::before{left:-12px}.ticket::after{right:-12px}
+  .qr{background:#fff;border-radius:16px;padding:12px}
+  .qr svg,.qr img{display:block;width:100%;height:auto}
+  .code{margin-top:14px;font-size:13px;color:var(--muted)}
+  .code b{font-family:"Special Elite",monospace;font-size:20px;color:var(--red);letter-spacing:.08em;direction:ltr;display:inline-block}
+  .gift{margin-top:16px;background:var(--paper);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.9;
+        box-shadow:inset 0 0 0 1px var(--line);text-align:right}
+  .gift strong{color:var(--navy)}
+  .toast{font-size:13px;text-align:center;margin-top:10px;min-height:18px;color:var(--navy)}
+  .link{background:none;border:0;font:inherit;color:var(--muted);font-size:13px;margin-top:14px;cursor:pointer;text-decoration:underline}
+  .pin{width:100%;font:inherit;font-size:22px;text-align:center;letter-spacing:.4em;padding:14px;border-radius:16px;border:0;
+       box-shadow:inset 0 0 0 1px var(--line);margin-top:20px;direction:ltr}
+  .badge{font-size:64px;margin-top:40px}
+  .skel{height:46px;border-radius:12px;background:rgba(31,58,104,.08);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.5}}
+  .confetti span{position:absolute;top:-8px;width:6px;height:10px;border-radius:2px;animation:fall 2.4s ease-in forwards}
+  @keyframes fall{to{transform:translateY(360px) rotate(320deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header>
+    <span class="step" id="step"></span>
+    <span class="mark">AD<b>E</b>IRA</span>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>/*GAS_BOOT*/</script>
+<script>
+/* ============ الإعدادات ============ */
+const API_URL = "https://script.google.com/macros/s/AKfycbxCKUZbN3D_3Vc3e_c22WdTc0PmwTdsbjj0W15W8ywSQ4B1EfO02r4CUZ3J5l8U9NnW/exec";            // ← ضع هنا رابط Google Apps Script Web App (فارغ = وضع تجريبي)
+const INSTAGRAM = "";          // ← حساب الإنستغرام بدون @ (اختياري)
+const MAX_GIFTS = 200;
+const MIN_FOR_STATS = 15;      // قبل هذا العدد لا نعرض نسباً (حتى تكون الأرقام حقيقية وذات معنى)
+
+const PATHS = [
+  {id:"work",    ar:"طالع من الدوام",     e:"💼"},
+  {id:"gym",     ar:"راجع من الجيم",      e:"🏋️"},
+  {id:"friday",  ar:"بعد صلاة الجمعة",    e:"🕌"},
+  {id:"family",  ar:"طلعة ويا العائلة",   e:"👨‍👩‍👧"},
+  {id:"friends", ar:"سهرة ويا الربع",     e:"🌙"},
+  {id:"drive",   ar:"مشوار بالسيارة",     e:"🚗"},
+  {id:"lunch",   ar:"استراحة غدا",        e:"🍽️"},
+  {id:"hungry",  ar:"جوعان وبس",          e:"🔥"}
+];
+const label = id => (PATHS.find(p=>p.id===id)||{}).ar || id;
+const BAR = ["var(--navy)","var(--wood)","var(--gold)","var(--navy2)","var(--red)"];
+
+/* ============ الاتصال بالخلفية ============ */
+const GAS = (typeof google!=="undefined" && google.script && google.script.run) ? google.script.run : null;
+const DEMO = !API_URL && !GAS;
+const gasCall = (fn,arg) => new Promise((ok,no)=>GAS.withSuccessHandler(ok).withFailureHandler(no)[fn](arg));
+const demo = { rows: JSON.parse(localStorage.getItem("adr_demo")||"[]") };
+function demoSave(){ try{localStorage.setItem("adr_demo",JSON.stringify(demo.rows))}catch(e){} }
+
+async function apiGet(params){
+  if (DEMO) {
+    if (params.action==="stats"){
+      const c={}; PATHS.forEach(p=>c[p.id]=0); demo.rows.forEach(r=>c[r.answer]++);
+      const t=demo.rows.length;
+      return {total:t,remaining:Math.max(0,MAX_GIFTS-t),
+        stats:Object.keys(c).map(k=>({answer:k,percent:t?Math.round(c[k]*100/t):0})).sort((a,b)=>b.percent-a.percent)};
+    }
+    if (params.action==="check"){
+      const r=demo.rows.find(x=>x.code===params.code);
+      return !r?{status:"notfound"}:r.redeemed?{status:"redeemed",date:r.redeemed}:{status:"valid",code:r.code};
+    }
+  }
+  if (GAS) return gasCall("apiGetRun",params);
+  const q = new URLSearchParams(params).toString();
+  const res = await fetch(API_URL+"?"+q,{cache:"no-store"});
+  return res.json();
+}
+async function apiPost(body){
+  if (DEMO) {
+    await new Promise(r=>setTimeout(r,600));
+    if (body.action==="submit"){
+      const mine=demo.rows.find(r=>r.phone===body.phone); if(mine) return {code:mine.code,existing:true};
+      if (demo.rows.length>=MAX_GIFTS) return {error:"sold_out"};
+      const code="ADR-"+Math.random().toString(36).slice(2,7).toUpperCase();
+      demo.rows.push({phone:body.phone,answer:body.answer,code}); demoSave(); return {code};
+    }
+    if (body.action==="redeem"){
+      if (body.pin!=="0000") return {error:"bad_pin"};
+      const r=demo.rows.find(x=>x.code===body.code); if(!r) return {status:"notfound"};
+      if (r.redeemed) return {status:"redeemed",date:r.redeemed};
+      r.redeemed=new Date().toISOString(); demoSave(); return {status:"done",date:r.redeemed};
+    }
+  }
+  if (GAS) return gasCall("apiPostRun",body);
+  const res = await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+  return res.json();
+}
+
+/* ============ أدوات ============ */
+const app = document.getElementById("app");
+const stepEl = document.getElementById("step");
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function normPhone(raw){
+  let d=String(raw||"").replace(/\D/g,"");
+  if(d.startsWith("00")) d=d.slice(2);
+  if(d.startsWith("964")) d=d.slice(3);
+  if(d.startsWith("0")) d=d.slice(1);
+  return /^7\d{9}$/.test(d)?d:null;
+}
+function fmtDate(d){ try{return new Date(d).toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})}catch(e){return d} }
+function qrSvg(text){
+  const q=qrcode(0,"M"); q.addData(text); q.make();
+  return q.createSvgTag({cellSize:6,margin:0,scalable:true}).replace(/fill="#000000"/g,'fill="#1F3A68"');
+}
+function redeemUrl(code){ if(window.GAS_BASE) return window.GAS_BASE+"?r="+encodeURIComponent(code); const u=new URL(location.href); u.search=""; u.hash=""; u.searchParams.set("r",code); return u.toString(); }
+
+const S = { answer:null, phone:"", code:null };
+
+/* ============ الشاشة 1: السؤال ============ */
+function screenPick(){
+  stepEl.textContent="١ / ٤";
+  app.innerHTML = `
+    <h1>شنو مسارك\nاليوم؟</h1>
+    <p class="sub">اختار وحدة… وبصراحة.</p>
+    <div class="chips">${PATHS.map((p,i)=>`<button class="chip c${i%4}" data-id="${p.id}"><span>${p.e}</span><span>${p.ar}</span></button>`).join("")}</div>
+    <div class="foot">🔒 <span>جوابك خاص ومجهول</span></div>`;
+  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ S.answer=b.dataset.id; screenStats(); });
+}
+
+/* ============ الشاشة 2: الدليل الاجتماعي ============ */
+async function screenStats(){
+  stepEl.textContent="٢ / ٤"; rerun();
+  app.innerHTML = `
+    <h2>مو بس انت!</h2>
+    <p class="sub">أهل المنصور… هذا مسارهم اليوم.</p>
+    <div class="bars" id="bars">${'<div class="skel"></div>'.repeat(4)}</div>
+    <div id="left"></div>
+    <button class="btn" id="go">كمّل ←</button>
+    <div class="foot">🛤️ <span>كل مسار بيه محطة… وأديرا وحدة منها.</span></div>`;
+  document.getElementById("go").onclick=screenPhone;
+  let st=null; try{ st=await apiGet({action:"stats"}); }catch(e){}
+  const bars=document.getElementById("bars");
+  if(!st){ bars.innerHTML=""; return; }
+  if(st.remaining===0){ return screenSoldOut(); }
+  if(st.total < MIN_FOR_STATS){
+    bars.outerHTML = `<div class="first">انت من <strong>أوائل</strong> اللي يمشون هذا المسار.<br>كل جواب ينضاف هنا… وبعد أيام تشوف شنو مسار أهل المنصور.</div>`;
+  } else {
+    const top=st.stats.slice(0,5), max=Math.max(...top.map(s=>s.percent),1);
+    bars.innerHTML = top.map((s,i)=>`
+      <div><div class="bar-top"><span class="lbl">${esc(label(s.answer))}</span><span class="pct" style="color:${BAR[i]}">${s.percent}%</span></div>
+      <div class="track"><div class="fill" style="background:${BAR[i]}" data-w="${Math.max(6,Math.round(s.percent/max*100))}"></div></div></div>`).join("");
+    requestAnimationFrame(()=>bars.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
+  }
+  document.getElementById("left").innerHTML = `<span class="left">🎁 باقي ${st.remaining} هدية من ${MAX_GIFTS}</span>`;
+}
+
+/* ============ الشاشة 3: الرقم ============ */
+function screenPhone(){
+  stepEl.textContent="٣ / ٤"; rerun();
+  app.innerHTML = `
+    <h2>مسارك\nيمرّ بأديرا.</h2>
+    <p class="sub">دخّل رقمك… وخذ هديتك.\nونذكّرك على الواتساب يوم الافتتاح.</p>
+    <form id="f">
+      <div class="phone"><span class="cc">+964</span>
+        <input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="7XX XXX XXXX" value="${esc(S.phone)}"></div>
+      <p class="err" id="err"></p>
+      <button class="btn" id="sub" type="submit" disabled>خذ هديتي ←</button>
+    </form>
+    <div class="foot">🔒 <span>رقمك بأمان… وما نزعجك.</span></div>`;
+  const ph=document.getElementById("ph"), btn=document.getElementById("sub"), err=document.getElementById("err");
+  const check=()=>{ S.phone=ph.value.replace(/[^\d\s]/g,"").slice(0,13); ph.value=S.phone; btn.disabled=!normPhone(S.phone); };
+  ph.oninput=check; check(); ph.focus();
+  document.getElementById("f").onsubmit=async e=>{
+    e.preventDefault(); const n=normPhone(S.phone);
+    if(!n){ err.textContent="دخّل رقم عراقي صحيح — 10 أرقام تبدي بـ 7"; return; }
+    btn.disabled=true; btn.textContent="نجهّز هديتك…"; err.textContent="";
+    try{
+      const r=await apiPost({action:"submit",answer:S.answer,phone:n});
+      if(r.error==="sold_out") return screenSoldOut();
+      if(r.error){ err.textContent="صار خطأ، جرّب مرة ثانية."; btn.disabled=false; btn.textContent="خذ هديتي ←"; return; }
+      S.code=r.code; screenReward(r.existing);
+    }catch(x){ err.textContent="تأكد من الإنترنت وجرّب مرة ثانية."; btn.disabled=false; btn.textContent="خذ هديتي ←"; }
+  };
+}
+
+/* ============ الشاشة 4: الهدية ============ */
+function screenReward(existing){
+  stepEl.textContent="٤ / ٤"; rerun();
+  const colors=["var(--gold)","var(--navy)","var(--red)","var(--wood)"];
+  app.innerHTML = `
+    <div class="confetti">${Array.from({length:10},(_,i)=>`<span style="left:${8+i*9}%;background:${colors[i%4]};animation-delay:${(i%5)*.15}s"></span>`).join("")}</div>
+    <div class="center" style="display:flex;flex-direction:column">
+      <h2>${existing?"هديتك\nمحجوزة إلك":"هديتك\nتنتظرك"}</h2>
+      <div class="ticket"><div class="qr" id="qr">${qrSvg(redeemUrl(S.code))}</div></div>
+      <p class="code">الكود: <b>${esc(S.code)}</b></p>
+    </div>
+    <div class="gift">
+      🎁 <strong>سندويشة وحدة مجاناً</strong> — تختارها انت:<br>كباب بوسني · بليسكافيتسا · قاورما<br>
+      📍 ورّي الكود للكاشير بعد الافتتاح.<br>
+      ⏳ صالح لأسبوع الافتتاح، ولشخص واحد.
+    </div>
+    <button class="btn" id="save">⬇ احفظ الصورة</button>
+    <button class="btn ghost" id="share">شارك هديتك</button>
+    <p class="toast" id="toast"></p>
+    <div class="foot" style="justify-content:center;flex-direction:column;gap:4px">
+      <span>الشارع التانكي · الداوودي · المنصور</span>
+      ${INSTAGRAM?`<a href="https://instagram.com/${esc(INSTAGRAM)}" target="_blank" rel="noopener" style="color:var(--navy);font-weight:600;direction:ltr">@${esc(INSTAGRAM)}</a>`:""}
+      <button class="link" id="home">الرجوع للبداية</button>
+    </div>`;
+  const toast=t=>{ const el=document.getElementById("toast"); el.textContent=t; setTimeout(()=>el.textContent="",2200); };
+  document.getElementById("home").onclick=()=>{ S.answer=null; S.code=null; screenPick(); };
+  document.getElementById("save").onclick=async()=>{
+    try{ const blob=await rewardImage(); const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+      a.download=`ADEIRA-${S.code}.png`; document.body.appendChild(a); a.click(); a.remove(); toast("انحفظت الصورة ✓"); }
+    catch(e){ toast("ما گدرنا نحفظها — صوّر الشاشة"); }
+  };
+  document.getElementById("share").onclick=async()=>{
+    const text=`هديتي من أديرا 🎁 الكود ${S.code}`;
+    try{ const blob=await rewardImage(); const file=new File([blob],`ADEIRA-${S.code}.png`,{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text}); return; } }catch(e){}
+    try{ if(navigator.share){ await navigator.share({text,url:(window.GAS_BASE||location.origin+location.pathname)}); return; } }catch(e){}
+    try{ await navigator.clipboard.writeText((window.GAS_BASE||location.origin+location.pathname)); toast("انسخ الرابط ✓"); }catch(e){ toast("صوّر الشاشة وشاركها"); }
+  };
+}
+
+/* صورة الهدية بمقاس الستوري/البوست 1080×1350 */
+async function rewardImage(){
+  try{ await document.fonts.ready }catch(e){}
+  const c=document.createElement("canvas"); c.width=1080; c.height=1350; const g=c.getContext("2d");
+  g.fillStyle="#F4ECDD"; g.fillRect(0,0,1080,1350);
+  g.strokeStyle="#C9A14A"; g.lineWidth=4; g.setLineDash([4,22]); g.lineCap="round";
+  g.beginPath(); g.moveTo(960,-20); g.bezierCurveTo(780,300,1040,500,760,760); g.bezierCurveTo(520,980,820,1140,600,1380); g.stroke(); g.setLineDash([]);
+  g.textAlign="center"; g.fillStyle="#1F3A68";
+  g.font='64px "Special Elite"'; g.fillText("A D E I R A",540,170);
+  g.font='700 84px "Readex Pro"'; g.fillText("هديتي من أديرا",540,320);
+  const rx=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
+  g.fillStyle="#1F3A68"; rx(290,400,500,500,48); g.fill();
+  g.fillStyle="#fff"; rx(325,435,430,430,32); g.fill();
+  const img=new Image(); const svg=qrSvg(redeemUrl(S.code)).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"370\" height=\"370\" ");
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); await img.decode();
+  g.drawImage(img,355,465,370,370);
+  g.fillStyle="#B3261E"; g.font='60px "Special Elite"'; g.fillText(S.code,540,1000);
+  g.fillStyle="rgba(27,36,51,.7)"; g.font='500 36px "Readex Pro"'; g.fillText("سندويشة مجاناً — ورّي الكود بعد الافتتاح",540,1080);
+  g.fillStyle="#1F3A68"; g.font='600 34px "Readex Pro"'; g.fillText("شنو مسارك اليوم؟",540,1230);
+  g.fillStyle="rgba(27,36,51,.55)"; g.font='400 28px "Readex Pro"'; g.fillText("الشارع التانكي · الداوودي · المنصور",540,1285);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),"image/png"));
+}
+
+/* ============ خلصت الهدايا ============ */
+function screenSoldOut(){
+  stepEl.textContent=""; rerun();
+  app.innerHTML = `
+    <h2>خلصت الهدايا\nالـ${MAX_GIFTS}.</h2>
+    <p class="sub">اللي سبقوك أخذوها كلها.\nبس المسار بعده مفتوح… ونشوفك يوم الافتتاح.</p>
+    <div class="first">📍 الشارع التانكي · الداوودي · المنصور</div>
+    ${INSTAGRAM?`<a class="btn" href="https://instagram.com/${esc(INSTAGRAM)}" target="_blank" rel="noopener" style="text-decoration:none">تابعنا وانتظر الافتتاح</a>`:""}`;
+}
+
+/* ============ صفحة الكاشير (الاستلام) ============ */
+async function screenRedeem(code){
+  stepEl.textContent="الكاشير";
+  app.innerHTML = `<div class="center" style="display:flex;flex-direction:column"><div class="badge">⏳</div><h2>نتحقق من الكود…</h2></div>`;
+  let r=null; try{ r=await apiGet({action:"check",code}); }catch(e){}
+  const view=(icon,title,body,extra="")=>{ app.innerHTML=`<div class="center" style="display:flex;flex-direction:column">
+      <div class="badge">${icon}</div><h2>${title}</h2><p class="code">الكود: <b>${esc(code)}</b></p><p class="sub">${body}</p>${extra}</div>`; };
+  if(!r) return view("⚠️","صار خطأ","ما گدرنا نتحقق هسه. جرّب مرة ثانية.");
+  if(r.status==="notfound") return view("✖️","الكود مو موجود","تأكد من الكود أو الرابط.");
+  if(r.status==="redeemed") return view("🚫","مستخدم سابقاً",`انستلمت هذه الهدية بتاريخ ${esc(fmtDate(r.date))}.`);
+  view("✅","هدية صالحة","سندويشة وحدة مجاناً: كباب بوسني أو بليسكافيتسا أو قاورما.",
+    `<input class="pin" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+     <p class="err" id="err"></p>
+     <button class="btn" id="ok">تم الاستلام ✓</button>`);
+  document.getElementById("ok").onclick=async()=>{
+    const pin=document.getElementById("pin").value, err=document.getElementById("err"), b=document.getElementById("ok");
+    b.disabled=true; b.textContent="نسجّل…";
+    try{ const x=await apiPost({action:"redeem",code,pin});
+      if(x.error==="bad_pin"){ err.textContent="الرقم السري غلط."; b.disabled=false; b.textContent="تم الاستلام ✓"; return; }
+      if(x.status==="redeemed") return view("🚫","مستخدم سابقاً",`انستلمت بتاريخ ${esc(fmtDate(x.date))}.`);
+      if(x.status==="done") return view("🎉","تم الاستلام","سلّم السندويشة للزبون. الكود صار مستخدم.");
+      err.textContent="صار خطأ."; b.disabled=false; b.textContent="تم الاستلام ✓";
+    }catch(e){ err.textContent="تأكد من الإنترنت."; b.disabled=false; b.textContent="تم الاستلام ✓"; }
+  };
+}
+
+function rerun(){ app.style.animation="none"; app.offsetHeight; app.style.animation=""; window.scrollTo(0,0); }
+
+/* ============ البداية ============ */
+const rCode = window.GAS_R || new URLSearchParams(location.search).get("r");
+if (rCode) screenRedeem(rCode.toUpperCase().trim()); else screenPick();
+if (DEMO) console.info("ADEIRA funnel: وضع تجريبي — البيانات تنحفظ بالمتصفح فقط. الرقم السري التجريبي 0000");
+</script>
+</body>
+</html>
