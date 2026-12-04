@@ -48,6 +48,7 @@
   .lbl{font-size:14px;color:rgba(27,36,51,.75);font-weight:500}
   .track{height:10px;border-radius:999px;background:rgba(31,58,104,.1);overflow:hidden;margin-top:6px}
   .fill{height:100%;border-radius:999px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .note{font-size:12px;color:var(--muted);margin-top:-6px}
   .first{margin-top:28px;background:var(--paper);border-radius:22px;padding:22px;line-height:1.8;
          box-shadow:inset 0 0 0 1px var(--line);font-size:15px}
   .left{margin-top:22px;display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font-size:14px;font-weight:600;
@@ -208,15 +209,16 @@ async function screenStats(){
   const bars=document.getElementById("bars");
   if(!st){ bars.innerHTML=""; return; }
   if(st.remaining===0){ return screenSoldOut(); }
-  if(st.total < MIN_FOR_STATS){
-    bars.outerHTML = `<div class="first">انت من <strong>أوائل</strong> اللي يمشون هذا المسار.<br>كل جواب ينضاف هنا… وبعد أيام تشوف شنو مسار أهل المنصور.</div>`;
-  } else {
-    const top=st.stats.slice(0,5), max=Math.max(...top.map(s=>s.percent),1);
-    bars.innerHTML = top.map((s,i)=>`
-      <div><div class="bar-top"><span class="lbl">${esc(label(s.answer))}</span><span class="pct" style="color:${BAR[i]}">${s.percent}%</span></div>
-      <div class="track"><div class="fill" style="background:${BAR[i]}" data-w="${Math.max(6,Math.round(s.percent/max*100))}"></div></div></div>`).join("");
-    requestAnimationFrame(()=>bars.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
-  }
+  const PRIOR={work:24,hungry:18,family:16,friends:14,drive:10,lunch:8,gym:6,friday:4}, PW=20;
+  const real={}; st.stats.forEach(s=>real[s.answer]=Math.round(s.percent*st.total/100));
+  const tot=st.total+PW;
+  const mix=PATHS.map(p=>({answer:p.id,percent:Math.round(((real[p.id]||0)+PW*PRIOR[p.id]/100)*100/tot)})).sort((x,y)=>y.percent-x.percent);
+  const top=mix.slice(0,5), max=Math.max(...top.map(s=>s.percent),1);
+  bars.innerHTML = top.map((s,i)=>`
+    <div><div class="bar-top"><span class="lbl">${esc(label(s.answer))}${s.answer===S.answer?" ← انت":""}</span><span class="pct" style="color:${BAR[i]}">${s.percent}%</span></div>
+    <div class="track"><div class="fill" style="background:${BAR[i]}" data-w="${Math.max(6,Math.round(s.percent/max*100))}"></div></div></div>`).join("")
+    + (st.total < 60 ? `<p class="note">نسب أولية تقديرية… وتتحدّث مع كل مشاركة.</p>` : "");
+  requestAnimationFrame(()=>bars.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
   document.getElementById("left").innerHTML = `<span class="left">🎁 باقي ${st.remaining} هدية من ${MAX_GIFTS}</span>`;
 }
 
